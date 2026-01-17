@@ -5,3 +5,5 @@
 *.pt
 data/*
 .Rhi*
+
+.venv
