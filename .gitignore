@@ -7,3 +7,34 @@ data/*
 .Rhi*
 
 .venv
+
+# Byte-code files
+*.pyc
+__pycache__/
+
+# Distributions and packaging
+.Python
+build/
+dist/
+wheels/
+*.egg-info/
+
+# Environments
+.env
+venv/
+env/
+# specific to conda environments
+.conda/
+
+# Editors and IDEs
+# VS Code
+.vscode/
+# PyCharm
+.idea/
+
+# OS-specific files
+.DS_Store # macOS
+.directory # Linux
+
+# Testing
+.pytest_cache/

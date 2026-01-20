@@ -5,21 +5,23 @@ import random
 # Part I
 
 
-#pragma: coderesponse template
+# pragma: coderesponse template
 def get_order(n_samples):
     try:
-        with open(str(n_samples) + '.txt') as fp:
+        with open(str(n_samples) + ".txt") as fp:
             line = fp.readline()
-            return list(map(int, line.split(',')))
+            return list(map(int, line.split(",")))
     except FileNotFoundError:
         random.seed(1)
         indices = list(range(n_samples))
         random.shuffle(indices)
         return indices
-#pragma: coderesponse end
 
 
-#pragma: coderesponse template
+# pragma: coderesponse end
+
+
+# pragma: coderesponse template
 def hinge_loss_single(feature_vector, label, theta, theta_0):
     """
     Finds the hinge loss on a single data point given specific classification
@@ -36,11 +38,13 @@ def hinge_loss_single(feature_vector, label, theta, theta_0):
     Returns: A real number representing the hinge loss associated with the
     given data point and parameters.
     """
-    return max(0, 1 - label*(theta.T.dot(feature_vector) + theta_0))
-#pragma: coderesponse end
+    return max(0, 1 - label * (theta.T.dot(feature_vector) + theta_0))
 
 
-#pragma: coderesponse template
+# pragma: coderesponse end
+
+
+# pragma: coderesponse template
 def hinge_loss_full(feature_matrix, labels, theta, theta_0):
     """
     Finds the total hinge loss on a set of data given specific classification
@@ -60,19 +64,19 @@ def hinge_loss_full(feature_matrix, labels, theta, theta_0):
     loss across all of the points in the feature matrix.
     """
     # Compute hinge loss and compare with 0
-    h_loss = 1 - labels*(np.dot(theta, feature_matrix.T) + theta_0)
+    h_loss = 1 - labels * (np.dot(theta, feature_matrix.T) + theta_0)
     h_loss[h_loss < 0] = 0
-    
+
     return h_loss.mean()
-#pragma: coderesponse end
 
 
-#pragma: coderesponse template
+# pragma: coderesponse end
+
+
+# pragma: coderesponse template
 def perceptron_single_step_update(
-        feature_vector,
-        label,
-        current_theta,
-        current_theta_0):
+    feature_vector, label, current_theta, current_theta_0
+):
     """
     Properly updates the classification parameter, theta and theta_0, on a
     single step of the perceptron algorithm.
@@ -90,22 +94,23 @@ def perceptron_single_step_update(
     real valued number with the value of theta_0 after the current updated has
     completed.
     """
-    
+
     # Tolerance for floating point errors
     eps = 1e-8
-    
-    agreement = float(label*(current_theta.dot(feature_vector) + current_theta_0))
-    
-    if abs(agreement) < eps or agreement < 0:   # 1st condition to check if = 0
-            current_theta = current_theta + label*feature_vector
-            current_theta_0 = current_theta_0 + label
-            
+
+    agreement = float(label * (current_theta.dot(feature_vector) + current_theta_0))
+
+    if abs(agreement) < eps or agreement < 0:  # 1st condition to check if = 0
+        current_theta = current_theta + label * feature_vector
+        current_theta_0 = current_theta_0 + label
+
     return (current_theta, current_theta_0)
-    
-#pragma: coderesponse end
 
 
-#pragma: coderesponse template
+# pragma: coderesponse end
+
+
+# pragma: coderesponse template
 def perceptron(feature_matrix, labels, T):
     """
     Runs the full perceptron algorithm on a given set of data. Runs T
@@ -133,18 +138,20 @@ def perceptron(feature_matrix, labels, T):
     """
     current_theta = np.zeros(feature_matrix.shape[1])
     current_theta_0 = 0.0
-    
+
     for t in range(T):
         for i in get_order(feature_matrix.shape[0]):
-            current_theta, current_theta_0 = \
-            perceptron_single_step_update(feature_matrix[i,:], labels[i], \
-                                          current_theta, current_theta_0)
-            
+            current_theta, current_theta_0 = perceptron_single_step_update(
+                feature_matrix[i, :], labels[i], current_theta, current_theta_0
+            )
+
     return (current_theta, current_theta_0)
-#pragma: coderesponse end
 
 
-#pragma: coderesponse template
+# pragma: coderesponse end
+
+
+# pragma: coderesponse template
 def average_perceptron(feature_matrix, labels, T):
     """
     Runs the average perceptron algorithm on a given set of data. Runs T
@@ -176,37 +183,35 @@ def average_perceptron(feature_matrix, labels, T):
     """
     current_theta = np.zeros(feature_matrix.shape[1])
     current_theta_0 = 0.0
-    
+
     # Keep track of the sum through the loops
     theta_sum = np.zeros(feature_matrix.shape[1])
     theta_0_sum = 0.0
-    
-    n = feature_matrix.shape[0]     # No of examples
-    
+
+    n = feature_matrix.shape[0]  # No of examples
+
     for t in range(T):
         for i in get_order(feature_matrix.shape[0]):
-            current_theta, current_theta_0 = \
-            perceptron_single_step_update(feature_matrix[i,:], labels[i], \
-                                          current_theta, current_theta_0)
-            
+            current_theta, current_theta_0 = perceptron_single_step_update(
+                feature_matrix[i, :], labels[i], current_theta, current_theta_0
+            )
+
             theta_sum = theta_sum + current_theta
             theta_0_sum = theta_0_sum + current_theta_0
-            
-    theta_avg = (1/(n*T))*theta_sum
-    theta_0_avg = (1/(n*T))*theta_0_sum
-    
+
+    theta_avg = (1 / (n * T)) * theta_sum
+    theta_0_avg = (1 / (n * T)) * theta_0_sum
+
     return (theta_avg, theta_0_avg)
-#pragma: coderesponse end
 
 
-#pragma: coderesponse template
+# pragma: coderesponse end
+
+
+# pragma: coderesponse template
 def pegasos_single_step_update(
-        feature_vector,
-        label,
-        L,
-        eta,
-        current_theta,
-        current_theta_0):
+    feature_vector, label, L, eta, current_theta, current_theta_0
+):
     """
     Properly updates the classification parameter, theta and theta_0, on a
     single step of the Pegasos algorithm
@@ -226,19 +231,21 @@ def pegasos_single_step_update(
     real valued number with the value of theta_0 after the current updated has
     completed.
     """
-    agreement = float(label*(current_theta.dot(feature_vector) + current_theta_0))
-    
+    agreement = float(label * (current_theta.dot(feature_vector) + current_theta_0))
+
     if agreement <= 1.0:
-        current_theta = (1-eta*L)*current_theta + eta*label*feature_vector
-        current_theta_0 = current_theta_0 + eta*label
+        current_theta = (1 - eta * L) * current_theta + eta * label * feature_vector
+        current_theta_0 = current_theta_0 + eta * label
     else:
-        current_theta = (1-eta*L)*current_theta
-        
+        current_theta = (1 - eta * L) * current_theta
+
     return (current_theta, current_theta_0)
-#pragma: coderesponse end
 
 
-#pragma: coderesponse template
+# pragma: coderesponse end
+
+
+# pragma: coderesponse template
 def pegasos(feature_matrix, labels, T, L):
     """
     Runs the Pegasos algorithm on a given set of data. Runs T
@@ -270,28 +277,35 @@ def pegasos(feature_matrix, labels, T, L):
     """
     # Counter
     c = 1
-    
+
     # Initialize theta and theta0
     current_theta = np.zeros(feature_matrix.shape[1])
     current_theta_0 = 0.0
-    
+
     for t in range(T):
         for i in get_order(feature_matrix.shape[0]):
-            eta_t = 1/np.sqrt(c)  # Update eta every iteration
-            c += 1 # Update counter
-            
+            eta_t = 1 / np.sqrt(c)  # Update eta every iteration
+            c += 1  # Update counter
+
             # Run pegasos algorithm to get theta and theta0
-            current_theta, current_theta_0 = pegasos_single_step_update(feature_matrix[i,:], \
-             labels[i], L, eta_t, current_theta, current_theta_0)
-            
+            current_theta, current_theta_0 = pegasos_single_step_update(
+                feature_matrix[i, :],
+                labels[i],
+                L,
+                eta_t,
+                current_theta,
+                current_theta_0,
+            )
+
     return (current_theta, current_theta_0)
-            
-#pragma: coderesponse end
+
+
+# pragma: coderesponse end
 
 # Part II
 
 
-#pragma: coderesponse template
+# pragma: coderesponse template
 def classify(feature_matrix, theta, theta_0):
     """
     A classification function that uses theta and theta_0 to classify a set of
@@ -311,25 +325,27 @@ def classify(feature_matrix, theta, theta_0):
     """
     # Tolerance
     eps = 1e-8
-    
+
     predictions = theta.dot(feature_matrix.T) + theta_0
     predictions[predictions > 0.0] = 1
     predictions[predictions < 0.0] = -1
     predictions[abs(predictions) < eps] = -1
-    
+
     return predictions
-    
-#pragma: coderesponse end
 
 
-#pragma: coderesponse template
+# pragma: coderesponse end
+
+
+# pragma: coderesponse template
 def classifier_accuracy(
-        classifier,
-        train_feature_matrix,
-        val_feature_matrix,
-        train_labels,
-        val_labels,
-        **kwargs):
+    classifier,
+    train_feature_matrix,
+    val_feature_matrix,
+    train_labels,
+    val_labels,
+    **kwargs
+):
     """
     Trains a linear classifier using the perceptron algorithm with a given T
     value. The classifier is trained on the train data. The classifier's
@@ -357,21 +373,22 @@ def classifier_accuracy(
     """
     # Train the algorithm to get theta, theta0
     theta, theta_0 = classifier(train_feature_matrix, train_labels, **kwargs)
-    
+
     # Use these parameters to get predictions for training and validation sets
     pred_train = classify(train_feature_matrix, theta, theta_0)
     pred_val = classify(val_feature_matrix, theta, theta_0)
-    
+
     # Calculate classification accuracy by comparing predictions with labels
     train_accuracy = accuracy(pred_train, train_labels)
     val_accuracy = accuracy(pred_val, val_labels)
-    
+
     return (train_accuracy, val_accuracy)
-    
-#pragma: coderesponse end
 
 
-#pragma: coderesponse template
+# pragma: coderesponse end
+
+
+# pragma: coderesponse template
 def extract_words(input_string):
     """
     Helper function for bag_of_words()
@@ -380,13 +397,15 @@ def extract_words(input_string):
     Punctuation and digits are separated out into their own words.
     """
     for c in punctuation + digits:
-        input_string = input_string.replace(c, ' ' + c + ' ')
+        input_string = input_string.replace(c, " " + c + " ")
 
     return input_string.lower().split()
-#pragma: coderesponse end
 
 
-#pragma: coderesponse template
+# pragma: coderesponse end
+
+
+# pragma: coderesponse template
 def bag_of_words(texts):
     """
     Inputs a list of string reviews
@@ -395,21 +414,23 @@ def bag_of_words(texts):
     Feel free to change this code as guided by Problem 9
     """
     # Read stopwords.txt and save words from this file
-    with open("stopwords.txt",'r',encoding='utf8') as stoptext:
+    with open("stopwords.txt", "r", encoding="utf8") as stoptext:
         stop_words = stoptext.read()
-        stop_words = stop_words.replace("\n"," ").split()
-        
-    dictionary = {} # maps word to unique index
+        stop_words = stop_words.replace("\n", " ").split()
+
+    dictionary = {}  # maps word to unique index
     for text in texts:
         word_list = extract_words(text)
         for word in word_list:
             if word not in dictionary and word not in stop_words:
                 dictionary[word] = len(dictionary)
     return dictionary
-#pragma: coderesponse end
 
 
-#pragma: coderesponse template
+# pragma: coderesponse end
+
+
+# pragma: coderesponse template
 def extract_bow_feature_vectors(reviews, dictionary):
     """
     Inputs a list of string reviews
@@ -428,16 +449,22 @@ def extract_bow_feature_vectors(reviews, dictionary):
         word_list = extract_words(text)
         for word in word_list:
             if word in dictionary:
-                feature_matrix[i, dictionary[word]] += 1    # Changed binary update to counts 
+                feature_matrix[
+                    i, dictionary[word]
+                ] += 1  # Changed binary update to counts
     return feature_matrix
-#pragma: coderesponse end
 
 
-#pragma: coderesponse template
+# pragma: coderesponse end
+
+
+# pragma: coderesponse template
 def accuracy(preds, targets):
     """
     Given length-N vectors containing predicted and target labels,
     returns the percentage and number of correct predictions.
     """
     return (preds == targets).mean()
-#pragma: coderesponse end
+
+
+# pragma: coderesponse end
